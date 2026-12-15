@@ -1,0 +1,8 @@
+{
+  "name": "pi-jev-agent-router",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test jev/tests/*.test.ts"
+  }
+}
