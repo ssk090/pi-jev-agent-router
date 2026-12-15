@@ -20,7 +20,7 @@ const INSTALLED = [
 	model("anthropic", "claude-sonnet-5-5"),
 	model("openai-codex", "gpt-5.6-luna"),
 	model("anthropic", "claude-opus-5-5"),
-	model("openai-codex", "gpt-5.6-sol"),
+	model("openai-codex", "gpt-6.3-astra"),
 ];
 
 const originalFetch = globalThis.fetch;

@@ -19,7 +19,7 @@ const MODELS: ReadonlyArray<[string, string]> = [
 	["anthropic", "claude-sonnet-5-5"],
 	["openai-codex", "gpt-5.6-luna"],
 	["anthropic", "claude-opus-5-5"],
-	["openai-codex", "gpt-5.6-sol"],
+	["openai-codex", "gpt-6.3-astra"],
 ];
 
 const model = (provider: string, id: string) => ({ provider, id, name: id, reasoning: true });

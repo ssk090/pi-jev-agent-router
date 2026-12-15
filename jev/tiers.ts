@@ -36,7 +36,7 @@ export const TIER_CANDIDATES: Record<Tier, readonly [TierModel, ...TierModel[]]>
 	// Hard or multi-layered debugging, large changes, spec writing, orchestration.
 	high: [
 		{ provider: "anthropic", id: "claude-opus-5-5" }, // Claude Code Pro, better at planning
-		{ provider: "openai-codex", id: "gpt-5.6-sol" }, // Codex Plus, when Claude is near its limit
+		{ provider: "openai-codex", id: "gpt-6.3-astra" }, // Codex Plus, when Claude is near its limit
 	],
 };
 
