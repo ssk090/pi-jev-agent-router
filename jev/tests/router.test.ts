@@ -15,7 +15,7 @@ function loadRouter() {
 
 const ROUTER = loadRouter();
 const MODELS: ReadonlyArray<[string, string]> = [
-	["opencode-go", "deepseek-v4.1-flash-fast"],
+	["opencode-go", "deepseek-v4.1-flash"],
 	["anthropic", "claude-sonnet-5-5"],
 	["openai-codex", "gpt-5.6-luna"],
 	["anthropic", "claude-opus-5-5"],
@@ -116,9 +116,9 @@ test("failed low model escalates to the next tier and persists it", async () => 
 	const route = await ROUTER.route(
 		request({
 			reason: "retry",
-			state: { phase: "implementation", provider: "opencode-go", model: "deepseek-v4.1-flash-fast", tier: "low" },
+			state: { phase: "implementation", provider: "opencode-go", model: "deepseek-v4.1-flash", tier: "low" },
 			failed: {
-				model: model("opencode-go", "deepseek-v4.1-flash-fast"),
+				model: model("opencode-go", "deepseek-v4.1-flash"),
 				thinkingLevel: "medium",
 				message: { stopReason: "error", errorMessage: "boom" },
 			},
@@ -139,7 +139,7 @@ test("new complex user turn returns to planning", async () => {
 	const route = await ROUTER.route(
 		request({
 			reason: "user",
-			state: { phase: "implementation", provider: "opencode-go", model: "deepseek-v4.1-flash-fast", tier: "low" },
+			state: { phase: "implementation", provider: "opencode-go", model: "deepseek-v4.1-flash", tier: "low" },
 		}),
 		fakeContext("complex"),
 	);
@@ -176,16 +176,16 @@ test("new small user turn stays on low", async () => {
 	const route = await ROUTER.route(
 		request({
 			reason: "user",
-			state: { phase: "implementation", provider: "opencode-go", model: "deepseek-v4.1-flash-fast", tier: "low" },
+			state: { phase: "implementation", provider: "opencode-go", model: "deepseek-v4.1-flash", tier: "low" },
 		}),
 		fakeContext("small"),
 	);
 	assert.equal(route.model.provider, "opencode-go");
-	assert.equal(route.model.id, "deepseek-v4.1-flash-fast");
+	assert.equal(route.model.id, "deepseek-v4.1-flash");
 	assert.deepEqual(route.state, {
 		phase: "implementation",
 		provider: "opencode-go",
-		model: "deepseek-v4.1-flash-fast",
+		model: "deepseek-v4.1-flash",
 		tier: "low",
 	});
 });
@@ -201,7 +201,7 @@ test("PR tasks always use low without replacing planner state", async () => {
 		fakeContext(),
 	);
 	assert.equal(route.model.provider, "opencode-go");
-	assert.equal(route.model.id, "deepseek-v4.1-flash-fast");
+	assert.equal(route.model.id, "deepseek-v4.1-flash");
 	assert.equal(route.state, undefined);
 });
 

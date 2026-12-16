@@ -16,7 +16,7 @@ function loadRouter() {
 const ROUTER = loadRouter();
 const model = (provider: string, id: string) => ({ provider, id, name: id, reasoning: true });
 const INSTALLED = [
-	model("opencode-go", "deepseek-v4.1-flash-fast"),
+	model("opencode-go", "deepseek-v4.1-flash"),
 	model("anthropic", "claude-sonnet-5-5"),
 	model("openai-codex", "gpt-5.6-luna"),
 	model("anthropic", "claude-opus-5-5"),
