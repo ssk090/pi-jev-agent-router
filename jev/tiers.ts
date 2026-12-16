@@ -7,7 +7,7 @@ export interface TierModel {
 
 /** Best model first; later entries are fallbacks on another subscription. */
 export const TIER_CANDIDATES: Record<Tier, readonly [TierModel, ...TierModel[]]> = {
-	low: [{ provider: "opencode-go", id: "deepseek-v4.1-flash" }],
+	low: [{ provider: "opencode-go", id: "deepseek-v4.1-flash-fast" }],
 	medium: [
 		{ provider: "anthropic", id: "claude-sonnet-5-5" },
 		{ provider: "openai-codex", id: "gpt-5.6-luna" },
