@@ -1,21 +1,13 @@
-export type Tier = "low" | "medium" | "high";
+import { MODELS, type TierModel } from "./models.ts";
 
-export interface TierModel {
-	provider: string;
-	id: string;
-}
+export type { TierModel };
+export type Tier = "low" | "medium" | "high";
 
 /** Best model first; later entries are fallbacks on another subscription. */
 export const TIER_CANDIDATES: Record<Tier, readonly [TierModel, ...TierModel[]]> = {
-	low: [{ provider: "opencode-go", id: "deepseek-v4.1-flash" }],
-	medium: [
-		{ provider: "anthropic", id: "claude-sonnet-5-6" },
-		{ provider: "openai-codex", id: "gpt-5.6-luna" },
-	],
-	high: [
-		{ provider: "anthropic", id: "claude-opus-5-6" },
-		{ provider: "openai-codex", id: "gpt-6.3-astra" },
-	],
+	low: [MODELS.flash],
+	medium: [MODELS.sonnet, MODELS.luna],
+	high: [MODELS.opus, MODELS.astra],
 };
 
 const RANK: Record<Tier, number> = { low: 0, medium: 1, high: 2 };

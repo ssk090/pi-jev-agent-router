@@ -11,7 +11,7 @@ A Pi extension providing the virtual model `jev/auto`: it plans on a strong mode
 - Escalates failed requests to the next model in the tier, then the next tier, and stores the new route in session state.
 - PR title and description work stays on the low tier.
 
-Models and tiers are configured in `jev/tiers.ts`. Usage checks live in `jev/limits.ts`.
+Model ids and providers live in `jev/models.ts`; tiers are configured in `jev/tiers.ts`. Usage checks live in `jev/limits.ts`.
 
 ## Usage
 
