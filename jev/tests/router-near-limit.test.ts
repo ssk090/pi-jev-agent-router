@@ -17,9 +17,9 @@ const ROUTER = loadRouter();
 const model = (provider: string, id: string) => ({ provider, id, name: id, reasoning: true });
 const INSTALLED = [
 	model("opencode-go", "deepseek-v4.1-flash"),
-	model("anthropic", "claude-sonnet-5-5"),
+	model("anthropic", "claude-sonnet-5-6"),
 	model("openai-codex", "gpt-5.6-luna"),
-	model("anthropic", "claude-opus-5-5"),
+	model("anthropic", "claude-opus-5-6"),
 	model("openai-codex", "gpt-6.3-astra"),
 ];
 
@@ -62,7 +62,7 @@ test("near-limit planner moves to the other subscription", async () => {
 			model: { provider: "jev", id: "auto", api: "pi-virtual" },
 			thinkingLevel: "medium",
 			reason: "continuation",
-			state: { phase: "planning", provider: "anthropic", model: "claude-sonnet-5-5", tier: "medium" },
+			state: { phase: "planning", provider: "anthropic", model: "claude-sonnet-5-6", tier: "medium" },
 			messages: [{ role: "user", content: "continue" }],
 		},
 		ctx,

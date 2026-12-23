@@ -10,11 +10,11 @@ export const TIER_CANDIDATES: Record<Tier, readonly [TierModel, ...TierModel[]]>
 	// Normal 1214: same weights as -fast, half the price. -fast is for latency-sensitive interactive loops only.
 	low: [{ provider: "opencode-go", id: "deepseek-v4.1-flash" }],
 	medium: [
-		{ provider: "anthropic", id: "claude-sonnet-5-5" },
+		{ provider: "anthropic", id: "claude-sonnet-5-6" },
 		{ provider: "openai-codex", id: "gpt-5.6-luna" },
 	],
 	high: [
-		{ provider: "anthropic", id: "claude-opus-5-5" },
+		{ provider: "anthropic", id: "claude-opus-5-6" },
 		{ provider: "openai-codex", id: "gpt-6.3-astra" },
 	],
 };
