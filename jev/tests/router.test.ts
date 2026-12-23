@@ -16,9 +16,9 @@ function loadRouter() {
 const ROUTER = loadRouter();
 const MODELS: ReadonlyArray<[string, string]> = [
 	["opencode-go", "deepseek-v4.1-flash"],
-	["anthropic", "claude-sonnet-5-5"],
+	["anthropic", "claude-sonnet-5-6"],
 	["openai-codex", "gpt-5.6-luna"],
-	["anthropic", "claude-opus-5-5"],
+	["anthropic", "claude-opus-5-6"],
 	["openai-codex", "gpt-6.3-astra"],
 ];
 
@@ -70,9 +70,9 @@ test("failed medium planner escalates to the next candidate in the tier", async 
 	const route = await ROUTER.route(
 		request({
 			reason: "retry",
-			state: { phase: "planning", provider: "anthropic", model: "claude-sonnet-5-5", tier: "medium" },
+			state: { phase: "planning", provider: "anthropic", model: "claude-sonnet-5-6", tier: "medium" },
 			failed: {
-				model: model("anthropic", "claude-sonnet-5-5"),
+				model: model("anthropic", "claude-sonnet-5-6"),
 				thinkingLevel: "medium",
 				message: { stopReason: "error", errorMessage: "boom" },
 			},
@@ -103,11 +103,11 @@ test("failed tier escalates to the next tier", async () => {
 		fakeContext(),
 	);
 	assert.equal(route.model.provider, "anthropic");
-	assert.equal(route.model.id, "claude-opus-5-5");
+	assert.equal(route.model.id, "claude-opus-5-6");
 	assert.deepEqual(route.state, {
 		phase: "planning",
 		provider: "anthropic",
-		model: "claude-opus-5-5",
+		model: "claude-opus-5-6",
 		tier: "high",
 	});
 });
@@ -126,11 +126,11 @@ test("failed low model escalates to the next tier and persists it", async () => 
 		fakeContext(),
 	);
 	assert.equal(route.model.provider, "anthropic");
-	assert.equal(route.model.id, "claude-sonnet-5-5");
+	assert.equal(route.model.id, "claude-sonnet-5-6");
 	assert.deepEqual(route.state, {
 		phase: "implementation",
 		provider: "anthropic",
-		model: "claude-sonnet-5-5",
+		model: "claude-sonnet-5-6",
 		tier: "medium",
 	});
 });
@@ -144,11 +144,11 @@ test("new complex user turn returns to planning", async () => {
 		fakeContext("complex"),
 	);
 	assert.equal(route.model.provider, "anthropic");
-	assert.equal(route.model.id, "claude-opus-5-5");
+	assert.equal(route.model.id, "claude-opus-5-6");
 	assert.deepEqual(route.state, {
 		phase: "planning",
 		provider: "anthropic",
-		model: "claude-opus-5-5",
+		model: "claude-opus-5-6",
 		tier: "high",
 	});
 });
@@ -157,17 +157,17 @@ test("new user turn reclassifies even when the last response was a planner model
 	const route = await ROUTER.route(
 		request({
 			reason: "user",
-			state: { phase: "implementation", provider: "anthropic", model: "claude-sonnet-5-5", tier: "medium" },
-			previous: { model: model("anthropic", "claude-sonnet-5-5"), thinkingLevel: "medium" },
+			state: { phase: "implementation", provider: "anthropic", model: "claude-sonnet-5-6", tier: "medium" },
+			previous: { model: model("anthropic", "claude-sonnet-5-6"), thinkingLevel: "medium" },
 		}),
 		fakeContext("complex"),
 	);
 	assert.equal(route.model.provider, "anthropic");
-	assert.equal(route.model.id, "claude-opus-5-5");
+	assert.equal(route.model.id, "claude-opus-5-6");
 	assert.deepEqual(route.state, {
 		phase: "planning",
 		provider: "anthropic",
-		model: "claude-opus-5-5",
+		model: "claude-opus-5-6",
 		tier: "high",
 	});
 });
@@ -191,7 +191,7 @@ test("new small user turn stays on low", async () => {
 });
 
 test("PR tasks always use low without replacing planner state", async () => {
-	const plannerState = { phase: "planning", provider: "anthropic", model: "claude-opus-5-5", tier: "high" };
+	const plannerState = { phase: "planning", provider: "anthropic", model: "claude-opus-5-6", tier: "high" };
 	const route = await ROUTER.route(
 		request({
 			reason: "user",
@@ -209,11 +209,11 @@ test("mentioning a PR review does not force the low model", async () => {
 	const route = await ROUTER.route(
 		request({
 			reason: "user",
-			state: { phase: "planning", provider: "anthropic", model: "claude-opus-5-5", tier: "high" },
+			state: { phase: "planning", provider: "anthropic", model: "claude-opus-5-6", tier: "high" },
 			messages: [{ role: "user", content: "review the PR carefully" }],
 		}),
 		fakeContext(),
 	);
 	assert.equal(route.model.provider, "anthropic");
-	assert.equal(route.model.id, "claude-opus-5-5");
+	assert.equal(route.model.id, "claude-opus-5-6");
 });

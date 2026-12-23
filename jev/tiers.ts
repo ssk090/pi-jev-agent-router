@@ -9,11 +9,11 @@ export interface TierModel {
 export const TIER_CANDIDATES: Record<Tier, readonly [TierModel, ...TierModel[]]> = {
 	low: [{ provider: "opencode-go", id: "deepseek-v4.1-flash" }],
 	medium: [
-		{ provider: "anthropic", id: "claude-sonnet-5-5" },
+		{ provider: "anthropic", id: "claude-sonnet-5-6" },
 		{ provider: "openai-codex", id: "gpt-5.6-luna" },
 	],
 	high: [
-		{ provider: "anthropic", id: "claude-opus-5-5" },
+		{ provider: "anthropic", id: "claude-opus-5-6" },
 		{ provider: "openai-codex", id: "gpt-6.3-astra" },
 	],
 };
