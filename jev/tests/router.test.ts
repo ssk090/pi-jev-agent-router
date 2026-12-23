@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import registerJev from "../../jev-router.ts";
+import { MODELS } from "../models.ts";
 
 function loadRouter() {
 	let definition: any;
@@ -14,18 +15,12 @@ function loadRouter() {
 }
 
 const ROUTER = loadRouter();
-const MODELS: ReadonlyArray<[string, string]> = [
-	["opencode-go", "deepseek-v4.1-flash"],
-	["anthropic", "claude-sonnet-5-6"],
-	["openai-codex", "gpt-5.6-luna"],
-	["anthropic", "claude-opus-5-6"],
-	["openai-codex", "gpt-6.3-astra"],
-];
+const INSTALLED = Object.values(MODELS);
 
 const model = (provider: string, id: string) => ({ provider, id, name: id, reasoning: true });
 
 function fakeContext(complexity?: "small" | "ordinary" | "complex") {
-	const installed = new Map(MODELS.map(([provider, id]) => [`${provider}/${id}`, model(provider, id)]));
+	const installed = new Map(INSTALLED.map(({ provider, id }) => [`${provider}/${id}`, model(provider, id)]));
 	const classifier = complexity
 		? {
 				classify() {
@@ -70,21 +65,21 @@ test("failed medium planner escalates to the next candidate in the tier", async 
 	const route = await ROUTER.route(
 		request({
 			reason: "retry",
-			state: { phase: "planning", provider: "anthropic", model: "claude-sonnet-5-6", tier: "medium" },
+			state: { phase: "planning", provider: MODELS.sonnet.provider, model: MODELS.sonnet.id, tier: "medium" },
 			failed: {
-				model: model("anthropic", "claude-sonnet-5-6"),
+				model: model(MODELS.sonnet.provider, MODELS.sonnet.id),
 				thinkingLevel: "medium",
 				message: { stopReason: "error", errorMessage: "boom" },
 			},
 		}),
 		fakeContext(),
 	);
-	assert.equal(route.model.provider, "openai-codex");
-	assert.equal(route.model.id, "gpt-5.6-luna");
+	assert.equal(route.model.provider, MODELS.luna.provider);
+	assert.equal(route.model.id, MODELS.luna.id);
 	assert.deepEqual(route.state, {
 		phase: "planning",
-		provider: "openai-codex",
-		model: "gpt-5.6-luna",
+		provider: MODELS.luna.provider,
+		model: MODELS.luna.id,
 		tier: "medium",
 	});
 });
@@ -93,21 +88,21 @@ test("failed tier escalates to the next tier", async () => {
 	const route = await ROUTER.route(
 		request({
 			reason: "retry",
-			state: { phase: "planning", provider: "openai-codex", model: "gpt-5.6-luna", tier: "medium" },
+			state: { phase: "planning", provider: MODELS.luna.provider, model: MODELS.luna.id, tier: "medium" },
 			failed: {
-				model: model("openai-codex", "gpt-5.6-luna"),
+				model: model(MODELS.luna.provider, MODELS.luna.id),
 				thinkingLevel: "medium",
 				message: { stopReason: "error", errorMessage: "boom" },
 			},
 		}),
 		fakeContext(),
 	);
-	assert.equal(route.model.provider, "anthropic");
-	assert.equal(route.model.id, "claude-opus-5-6");
+	assert.equal(route.model.provider, MODELS.opus.provider);
+	assert.equal(route.model.id, MODELS.opus.id);
 	assert.deepEqual(route.state, {
 		phase: "planning",
-		provider: "anthropic",
-		model: "claude-opus-5-6",
+		provider: MODELS.opus.provider,
+		model: MODELS.opus.id,
 		tier: "high",
 	});
 });
@@ -116,21 +111,21 @@ test("failed low model escalates to the next tier and persists it", async () => 
 	const route = await ROUTER.route(
 		request({
 			reason: "retry",
-			state: { phase: "implementation", provider: "opencode-go", model: "deepseek-v4.1-flash", tier: "low" },
+			state: { phase: "implementation", provider: MODELS.flash.provider, model: MODELS.flash.id, tier: "low" },
 			failed: {
-				model: model("opencode-go", "deepseek-v4.1-flash"),
+				model: model(MODELS.flash.provider, MODELS.flash.id),
 				thinkingLevel: "medium",
 				message: { stopReason: "error", errorMessage: "boom" },
 			},
 		}),
 		fakeContext(),
 	);
-	assert.equal(route.model.provider, "anthropic");
-	assert.equal(route.model.id, "claude-sonnet-5-6");
+	assert.equal(route.model.provider, MODELS.sonnet.provider);
+	assert.equal(route.model.id, MODELS.sonnet.id);
 	assert.deepEqual(route.state, {
 		phase: "implementation",
-		provider: "anthropic",
-		model: "claude-sonnet-5-6",
+		provider: MODELS.sonnet.provider,
+		model: MODELS.sonnet.id,
 		tier: "medium",
 	});
 });
@@ -139,16 +134,16 @@ test("new complex user turn returns to planning", async () => {
 	const route = await ROUTER.route(
 		request({
 			reason: "user",
-			state: { phase: "implementation", provider: "opencode-go", model: "deepseek-v4.1-flash", tier: "low" },
+			state: { phase: "implementation", provider: MODELS.flash.provider, model: MODELS.flash.id, tier: "low" },
 		}),
 		fakeContext("complex"),
 	);
-	assert.equal(route.model.provider, "anthropic");
-	assert.equal(route.model.id, "claude-opus-5-6");
+	assert.equal(route.model.provider, MODELS.opus.provider);
+	assert.equal(route.model.id, MODELS.opus.id);
 	assert.deepEqual(route.state, {
 		phase: "planning",
-		provider: "anthropic",
-		model: "claude-opus-5-6",
+		provider: MODELS.opus.provider,
+		model: MODELS.opus.id,
 		tier: "high",
 	});
 });
@@ -157,17 +152,17 @@ test("new user turn reclassifies even when the last response was a planner model
 	const route = await ROUTER.route(
 		request({
 			reason: "user",
-			state: { phase: "implementation", provider: "anthropic", model: "claude-sonnet-5-6", tier: "medium" },
-			previous: { model: model("anthropic", "claude-sonnet-5-6"), thinkingLevel: "medium" },
+			state: { phase: "implementation", provider: MODELS.sonnet.provider, model: MODELS.sonnet.id, tier: "medium" },
+			previous: { model: model(MODELS.sonnet.provider, MODELS.sonnet.id), thinkingLevel: "medium" },
 		}),
 		fakeContext("complex"),
 	);
-	assert.equal(route.model.provider, "anthropic");
-	assert.equal(route.model.id, "claude-opus-5-6");
+	assert.equal(route.model.provider, MODELS.opus.provider);
+	assert.equal(route.model.id, MODELS.opus.id);
 	assert.deepEqual(route.state, {
 		phase: "planning",
-		provider: "anthropic",
-		model: "claude-opus-5-6",
+		provider: MODELS.opus.provider,
+		model: MODELS.opus.id,
 		tier: "high",
 	});
 });
@@ -176,22 +171,22 @@ test("new small user turn stays on low", async () => {
 	const route = await ROUTER.route(
 		request({
 			reason: "user",
-			state: { phase: "implementation", provider: "opencode-go", model: "deepseek-v4.1-flash", tier: "low" },
+			state: { phase: "implementation", provider: MODELS.flash.provider, model: MODELS.flash.id, tier: "low" },
 		}),
 		fakeContext("small"),
 	);
-	assert.equal(route.model.provider, "opencode-go");
-	assert.equal(route.model.id, "deepseek-v4.1-flash");
+	assert.equal(route.model.provider, MODELS.flash.provider);
+	assert.equal(route.model.id, MODELS.flash.id);
 	assert.deepEqual(route.state, {
 		phase: "implementation",
-		provider: "opencode-go",
-		model: "deepseek-v4.1-flash",
+		provider: MODELS.flash.provider,
+		model: MODELS.flash.id,
 		tier: "low",
 	});
 });
 
 test("PR tasks always use low without replacing planner state", async () => {
-	const plannerState = { phase: "planning", provider: "anthropic", model: "claude-opus-5-6", tier: "high" };
+	const plannerState = { phase: "planning", provider: MODELS.opus.provider, model: MODELS.opus.id, tier: "high" };
 	const route = await ROUTER.route(
 		request({
 			reason: "user",
@@ -200,8 +195,8 @@ test("PR tasks always use low without replacing planner state", async () => {
 		}),
 		fakeContext(),
 	);
-	assert.equal(route.model.provider, "opencode-go");
-	assert.equal(route.model.id, "deepseek-v4.1-flash");
+	assert.equal(route.model.provider, MODELS.flash.provider);
+	assert.equal(route.model.id, MODELS.flash.id);
 	assert.equal(route.state, undefined);
 });
 
@@ -209,11 +204,11 @@ test("mentioning a PR review does not force the low model", async () => {
 	const route = await ROUTER.route(
 		request({
 			reason: "user",
-			state: { phase: "planning", provider: "anthropic", model: "claude-opus-5-6", tier: "high" },
+			state: { phase: "planning", provider: MODELS.opus.provider, model: MODELS.opus.id, tier: "high" },
 			messages: [{ role: "user", content: "review the PR carefully" }],
 		}),
 		fakeContext(),
 	);
-	assert.equal(route.model.provider, "anthropic");
-	assert.equal(route.model.id, "claude-opus-5-6");
+	assert.equal(route.model.provider, MODELS.opus.provider);
+	assert.equal(route.model.id, MODELS.opus.id);
 });

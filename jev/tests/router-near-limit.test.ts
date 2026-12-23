@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import registerJev from "../../jev-router.ts";
+import { MODELS } from "../models.ts";
 
 function loadRouter() {
 	let definition: any;
@@ -15,13 +16,7 @@ function loadRouter() {
 
 const ROUTER = loadRouter();
 const model = (provider: string, id: string) => ({ provider, id, name: id, reasoning: true });
-const INSTALLED = [
-	model("opencode-go", "deepseek-v4.1-flash"),
-	model("anthropic", "claude-sonnet-5-6"),
-	model("openai-codex", "gpt-5.6-luna"),
-	model("anthropic", "claude-opus-5-6"),
-	model("openai-codex", "gpt-6.3-astra"),
-];
+const INSTALLED = Object.values(MODELS).map(({ provider, id }) => model(provider, id));
 
 const originalFetch = globalThis.fetch;
 globalThis.fetch = (async (url: string | URL) => {
@@ -62,17 +57,17 @@ test("near-limit planner moves to the other subscription", async () => {
 			model: { provider: "jev", id: "auto", api: "pi-virtual" },
 			thinkingLevel: "medium",
 			reason: "continuation",
-			state: { phase: "planning", provider: "anthropic", model: "claude-sonnet-5-6", tier: "medium" },
+			state: { phase: "planning", provider: MODELS.sonnet.provider, model: MODELS.sonnet.id, tier: "medium" },
 			messages: [{ role: "user", content: "continue" }],
 		},
 		ctx,
 	);
-	assert.equal(route.model.provider, "openai-codex");
-	assert.equal(route.model.id, "gpt-5.6-luna");
+	assert.equal(route.model.provider, MODELS.luna.provider);
+	assert.equal(route.model.id, MODELS.luna.id);
 	assert.deepEqual(route.state, {
 		phase: "planning",
-		provider: "openai-codex",
-		model: "gpt-5.6-luna",
+		provider: MODELS.luna.provider,
+		model: MODELS.luna.id,
 		tier: "medium",
 	});
 });
